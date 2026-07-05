@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Meta_Earn Task Management</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial,sans-serif;
+}
+
+body{
+    background: radial-gradient(circle at top,#0b1220,#050913);
+    color:white;
+    min-height:100vh;
+    padding:20px;
+}
+
+.header{
+    text-align:center;
+    margin-bottom:20px;
+}
+
+.header h1{
+    color:#38bdf8;
+}
+
+.card{
+    background:rgba(255,255,255,0.06);
+    border-radius:20px;
+    padding:20px;
+    margin-bottom:25px;
+    -webkit-backdrop-filter:blur(15px);
+    backdrop-filter:blur(15px);
+    box-shadow:0 0 25px #2563eb;
+}
+
+input, textarea, select{
+    width:100%;
+    padding:12px;
+    margin:10px 0;
+    border-radius:10px;
+    border:none;
+    outline:none;
+}
+
+button{
+    background:linear-gradient(135deg,#6366f1,#2563eb);
+    color:white;
+    border:none;
+    padding:12px 18px;
+    border-radius:10px;
+    cursor:pointer;
+    font-weight:bold;
+}
+
+button:hover{
+    opacity:.9;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+th,td{
+    padding:12px;
+    text-align:center;
+    border-bottom:1px solid rgba(255,255,255,.1);
+}
+
+th{
+    color:#38bdf8;
+}
+
+.active{
+    color:#22c55e;
+    font-weight:bold;
+}
+
+.inactive{
+    color:#ef4444;
+    font-weight:bold;
+}
+
+.message{
+    margin-top:10px;
+    font-weight:bold;
+}
+
+</style>
+
+</head>
+
+<body>
+
+
+<div class="header">
+
+<h1>Task Management</h1>
+
+<p>Create and control Meta_Earn tasks</p>
+
+</div>
+
+
+<!-- CREATE TASK -->
+
+<div class="card">
+
+<h2>Create New Task</h2>
+
+
+<input id="title"
+placeholder="Task title">
+
+
+<textarea id="description"
+placeholder="Task description">
+</textarea>
+
+
+<input id="commission"
+type="number"
+placeholder="Reward amount">
+
+
+<input id="vip"
+type="number"
+placeholder="Required VIP level">
+
+
+<button onclick="createTask()">
+Create Task
+</button>
+
+
+<div id="createMessage"
+class="message">
+</div>
+
+</div>
+
+
+
+<!-- TASK LIST -->
+
+<div class="card">
+
+<h2>Existing Tasks</h2>
+
+
+<table>
+
+<thead>
+
+<tr>
+<th>ID</th>
+<th>Title</th>
+<th>Reward</th>
+<th>VIP</th>
+<th>Status</th>
+<th>Action</th>
+</tr>
+
+</thead>
+
+
+<tbody id="taskTable">
+
+<tr>
+<td colspan="6">
+Loading tasks...
+</td>
+</tr>
+
+
+</tbody>
+
+</table>
+
+
+</div>
+
+
+
+<script>
+
+
+const token =
+localStorage.getItem("adminToken");
+
+
+
+
+// Load tasks
+
+async function loadTasks(){
+
+try{
+
+
+const response = await fetch(
+"http://localhost:5000/api/tasks",
+{
+headers:{
+Authorization:
+`Bearer ${token}`
+}
+}
+);
+
+
+const data =
+await response.json();
+
+
+const table =
+document.getElementById("taskTable");
+
+
+table.innerHTML = "";
+
+
+data.tasks.forEach(task => {
+
+
+table.innerHTML += `
+
+<tr>
+
+<td>${task.id}</td>
+
+<td>${task.title}</td>
+
+<td>${task.commission} Birr</td>
+
+<td>${task.required_vip}</td>
+
+<td class="${task.status}">
+${task.status}
+</td>
+
+
+<td>
+
+<button onclick="toggleTask(${task.id})">
+
+Toggle Status
+
+</button>
+
+</td>
+
+</tr>
+
+`;
+
+
+});
+
+
+}
+catch(error){
+
+document.getElementById("taskTable")
+.innerHTML =
+"<tr><td colspan='6'>Failed to load tasks</td></tr>";
+
+}
+
+
+}
+
+
+
+
+// Create task
+
+
+async function createTask(){
+
+
+const title =
+document.getElementById("title").value;
+
+
+const description =
+document.getElementById("description").value;
+
+
+const commission =
+document.getElementById("commission").value;
+
+
+const required_vip =
+document.getElementById("vip").value;
+
+
+const response =
+await fetch(
+"http://localhost:5000/api/tasks/admin/create",
+{
+
+method:"POST",
+
+headers:{
+
+"Content-Type":
+"application/json",
+
+Authorization:
+`Bearer ${token}`
+
+},
+
+body:JSON.stringify({
+
+title,
+description,
+commission,
+required_vip
+
+})
+
+}
+
+
+);
+
+
+const data =
+await response.json();
+
+
+const message =
+document.getElementById("createMessage");
+
+
+message.innerHTML =
+data.message;
+
+
+loadTasks();
+
+
+}
+
+
+
+
+// Activate / deactivate task
+
+
+async function toggleTask(id) {
+    const token = localStorage.getItem("adminToken");
+
+    try {
+        const response = await fetch(
+            `http://localhost:5000/api/admin/tasks/${id}/toggle`,
+            {
+                method: "PUT",
+                headers: {
+                    Authorization: `Bearer ${token}`
+                }
+            }
+        );
+
+        const data = await response.json();
+
+        if (data.success) {
+            alert("Task status updated");
+            loadTasks();
+        } else {
+            alert(data.message);
+        }
+
+    } catch (error) {
+        console.error(error);
+        alert("Failed to update task");
+    }
+}
+
+loadTasks();
+
+
+
+
+// Start page
+
+
+loadTasks();
+
+
+</script>
+
+
+</body>
+
+</html>
