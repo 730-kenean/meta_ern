@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>meta_ern dashboard</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Inter',sans-serif;
+}
+
+body{
+background:#081120;
+color:white;
+min-height:100vh;
+}
+
+.bg{
+position:fixed;
+width:100%;
+height:100%;
+background:
+radial-gradient(circle at top left,#4f46e5 0%,transparent 35%),
+radial-gradient(circle at top right,#06b6d4 0%,transparent 30%),
+#081120;
+z-index:-1;
+}
+
+.container{
+padding:20px;
+max-width:500px;
+margin:auto;
+}
+
+.header{
+display:flex;
+justify-content:space-between;
+align-items:center;
+margin-top:10px;
+}
+
+.avatar{
+width:55px;
+height:55px;
+border-radius:50%;
+background:linear-gradient(135deg,#6366f1,#06b6d4);
+display:flex;
+justify-content:center;
+align-items:center;
+font-weight:bold;
+font-size:22px;
+}
+
+.balance-card{
+margin-top:25px;
+padding:25px;
+border-radius:30px;
+background:rgba(255,255,255,.08);
+-webkit-backdrop-filter:blur(20px);
+backdrop-filter:blur(20px);
+}
+
+.balance-label{
+opacity:.7;
+font-size:14px;
+}
+
+.balance{
+font-size:42px;
+font-weight:800;
+margin-top:10px;
+}
+
+.level{
+margin-top:15px;
+display:inline-block;
+padding:8px 18px;
+border-radius:999px;
+background:linear-gradient(90deg,#f59e0b,#fbbf24);
+font-weight:700;
+color:#111;
+}
+
+.info{
+margin-top:15px;
+font-size:14px;
+opacity:.8;
+}
+
+.wallet-actions{
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:12px;
+margin-top:25px;
+}
+
+.action{
+padding:20px;
+text-align:center;
+border-radius:20px;
+background:rgba(255,255,255,.06);
+cursor:pointer;
+}
+
+.bottom-nav{
+position:fixed;
+bottom:0;
+left:0;
+width:100%;
+padding:15px;
+background:rgba(8,17,32,.95);
+display:flex;
+justify-content:space-around;
+}
+
+.nav-item{
+text-align:center;
+font-size:13px;
+cursor:pointer;
+}
+
+.active{
+color:#06b6d4;
+}
+
+</style>
+</head>
+<body>
+
+<div class="bg"></div>
+
+<div class="container">
+
+<div class="header">
+
+<div>
+<h3 id="username">Loading...</h3>
+<p id="email">Loading...</p>
+</div>
+
+<div class="avatar" id="avatar">
+N
+</div>
+
+</div>
+
+<div class="balance-card">
+
+<div class="balance-label">
+Available Balance
+</div>
+
+<div class="balance" id="balance">
+$0.00
+</div>
+
+<div class="level" id="vip">
+VIP 0
+</div>
+
+<div class="info">
+Referral Code:
+<span id="referral">---</span>
+</div>
+
+</div>
+
+<div class="wallet-actions">
+
+<div class="action" onclick="location.href='wallet.html'">
+💳
+<div>withdrawal</div>
+</div>
+
+<div class="action" onclick="location.href='tasks.html'">
+📦
+<div>wellcome</div>
+</div>
+
+<div class="action" onclick="location.href='orders.html'">
+📊
+<div>orders</div>
+</div>
+</div>
+
+<div class="action" onclick="location.href='levels.html'">
+
+📦
+<div>upgreade level</div>
+</div>
+</div>
+
+<br><br><br><br>
+
+</div>
+
+<div class="bottom-nav">
+
+<div class="nav-item active">
+🏠<br>Home
+</div>
+
+<div class="nav-item"
+onclick="location.href='tasks.html'">
+📦<br>daily wellcome bonus
+</div>
+
+<div class="nav-item"
+onclick="location.href='deposits.html'">
+👛<br>deposits
+</div>
+
+<div class="nav-item"
+onclick="location.href='profile.html'">
+👤<br>Profile
+</div>
+<div class="nav-item"
+onclick="location.href='about us.html'">
+👛<br>about us
+</div>
+<div class="nav-item"
+onclick="location.href='learn more.html'">
+<br>learn more
+</div>
+</div>
+
+<script>
+const token = localStorage.getItem("token");
+
+if (!token) {
+    alert("Please login first");
+    window.location.href = "index.html";
+}
+
+async function loadProfile() {
+    try {
+        const response = await fetch(
+            "http://localhost:5000/api/users/profile",
+            {
+                method: "GET",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": `Bearer ${token}`
+                }
+            }
+        );
+
+        const data = await response.json();
+
+        console.log("Profile response:", data);
+
+        if (!data.success) {
+            alert("Session expired. Login again.");
+            localStorage.clear();
+            window.location.href = "index.html";
+            return;
+        }
+
+        const user = data.user;
+
+        document.getElementById("username").innerText =
+            user.fullname || user.username;
+
+        document.getElementById("email").innerText =
+            user.email;
+
+        document.getElementById("balance").innerText =
+            "$" + Number(user.balance).toFixed(2);
+
+        document.getElementById("vip").innerText =
+            "👑 VIP " + user.vip_level;
+
+        document.getElementById("referral").innerText =
+            user.referral_code;
+
+        document.getElementById("avatar").innerText =
+            user.username.charAt(0).toUpperCase();
+
+    } catch (error) {
+        console.error("Profile error:", error);
+        alert("Cannot connect to server");
+    }
+}
+
+loadProfile();
+</script>
+
+</body>
+</html>

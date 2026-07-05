@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Meta Earn | VIP 3 Tasks</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Inter',sans-serif;
+}
+
+body{
+background:#050b1a;
+color:white;
+overflow-x:hidden;
+}
+
+body::before{
+content:'';
+position:fixed;
+width:100%;
+height:100%;
+background:
+radial-gradient(circle at top left,#7c3aed 0%,transparent 40%),
+radial-gradient(circle at bottom right,#06b6d4 0%,transparent 40%);
+z-index:-1;
+}
+
+.container{
+max-width:1200px;
+margin:auto;
+padding:20px;
+}
+
+.header{
+display:flex;
+justify-content:space-between;
+align-items:center;
+margin-bottom:25px;
+flex-wrap:wrap;
+}
+
+.logo{
+font-size:36px;
+font-weight:900;
+background:linear-gradient(90deg,#a78bfa,#22d3ee);
+-webkit-background-clip:text;
+-webkit-text-fill-color:transparent;
+}
+
+.vipBadge{
+background:linear-gradient(90deg,#7c3aed,#06b6d4);
+padding:12px 28px;
+border-radius:50px;
+font-weight:800;
+font-size:18px;
+box-shadow:0 0 20px rgba(124,58,237,.4);
+}
+
+.cards{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+gap:20px;
+margin-bottom:30px;
+}
+
+.card{
+background:rgba(255,255,255,.06);
+backdrop-filter:blur(20px);
+border:1px solid rgba(255,255,255,.08);
+border-radius:25px;
+padding:25px;
+transition:.3s;
+}
+
+.card:hover{
+transform:translateY(-6px);
+}
+
+.title{
+font-size:14px;
+opacity:.7;
+margin-bottom:10px;
+}
+
+.value{
+font-size:34px;
+font-weight:800;
+}
+
+.green{color:#22c55e;}
+.blue{color:#38bdf8;}
+.purple{color:#a78bfa;}
+.orange{color:#f59e0b;}
+
+.progressBox{
+background:rgba(255,255,255,.06);
+padding:25px;
+border-radius:25px;
+margin-bottom:30px;
+}
+
+.progress{
+width:100%;
+height:18px;
+background:#111827;
+border-radius:30px;
+overflow:hidden;
+margin-top:15px;
+}
+
+.progressFill{
+width:0%;
+height:100%;
+background:linear-gradient(90deg,#a78bfa,#06b6d4);
+transition:1s;
+}
+
+.sectionTitle{
+font-size:30px;
+font-weight:800;
+margin-bottom:20px;
+}
+
+.taskList{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(320px,1fr));
+gap:20px;
+}
+
+.task{
+background:rgba(255,255,255,.06);
+border-radius:22px;
+padding:20px;
+border:1px solid rgba(255,255,255,.08);
+transition:.3s;
+}
+
+.task:hover{
+transform:translateY(-6px);
+}
+
+.task h3{
+margin-bottom:10px;
+font-size:18px;
+}
+
+.task p{
+opacity:.75;
+margin-bottom:18px;
+}
+
+.task button{
+width:100%;
+padding:14px;
+border:none;
+border-radius:15px;
+cursor:pointer;
+font-size:16px;
+font-weight:bold;
+background:linear-gradient(90deg,#7c3aed,#06b6d4);
+color:white;
+transition:.3s;
+}
+
+.task button:hover{
+opacity:.9;
+}
+
+.footer{
+margin-top:50px;
+text-align:center;
+opacity:.6;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="header">
+
+<div class="logo">META EARN</div>
+
+<div class="vipBadge">VIP 3 ELITE</div>
+
+</div>
+
+<div class="cards">
+
+<div class="card">
+<div class="title">Today's Earnings</div>
+<div class="value green">320 ETB</div>
+</div>
+
+<div class="card">
+<div class="title">Completed Tasks</div>
+<div class="value blue">
+<span id="completed">0</span>/12
+</div>
+</div>
+
+<div class="card">
+<div class="title">Per Task Reward</div>
+<div class="value purple">25 ETB</div>
+</div>
+
+<div class="card">
+<div class="title">Bonus Pool</div>
+<div class="value orange">100 ETB</div>
+</div>
+
+</div>
+
+<div class="progressBox">
+<h2>Daily Progress</h2>
+<div class="progress">
+<div class="progressFill" id="progressFill"></div>
+</div>
+</div>
+
+<h2 class="sectionTitle">VIP 3 Elite Tasks</h2>
+
+<div class="taskList">
+
+<div class="task">
+<h3>🎥 Watch Premium Ad Session</h3>
+<p>Watch 2 high-value ads completely.</p>
+<button onclick="completeTask(1)">Start</button>
+</div>
+
+<div class="task">
+<h3>📱 Engage on Social Media</h3>
+<p>Like + comment on partner post.</p>
+<button onclick="completeTask(2)">Start</button>
+</div>
+
+<div class="task">
+<h3>🌐 Website Engagement</h3>
+<p>Stay 60 seconds on partner website.</p>
+<button onclick="completeTask(3)">Start</button>
+</div>
+
+<div class="task">
+<h3>📢 Share Campaign</h3>
+<p>Share to 2 platforms.</p>
+<button onclick="completeTask(4)">Start</button>
+</div>
+
+<div class="task">
+<h3>🎁 Unlock Bonus Box</h3>
+<p>Open elite reward box.</p>
+<button onclick="completeTask(5)">Claim</button>
+</div>
+
+<div class="task">
+<h3>📝 Premium Survey</h3>
+<p>Complete partner survey.</p>
+<button onclick="completeTask(6)">Start</button>
+</div>
+
+<div class="task">
+<h3>👥 Referral Boost</h3>
+<p>Invite 2 active users.</p>
+<button onclick="completeTask(7)">Invite</button>
+</div>
+
+<div class="task">
+<h3>📺 Watch Full Ad Set</h3>
+<p>Watch full 3-ad sequence.</p>
+<button onclick="completeTask(8)">Start</button>
+</div>
+
+<div class="task">
+<h3>💬 Engage Comment Section</h3>
+<p>Comment on campaign post.</p>
+<button onclick="completeTask(9)">Start</button>
+</div>
+
+<div class="task">
+<h3>🔐 Daily Security Check-in</h3>
+<p>Verify daily login activity.</p>
+<button onclick="completeTask(10)">Check-in</button>
+</div>
+
+<div class="task">
+<h3>📊 Market Insight Task</h3>
+<p>Answer 3 quick questions.</p>
+<button onclick="completeTask(11)">Start</button>
+</div>
+
+<div class="task">
+<h3>🏁 Final Elite Check</h3>
+<p>Complete final VIP 3 verification.</p>
+<button onclick="completeTask(12)">Finish</button>
+</div>
+
+</div>
+
+<div class="footer">
+© 2026 Meta Earn | VIP 3 Elite System
+</div>
+
+</div>
+
+<script>
+
+let completedTasks = JSON.parse(localStorage.getItem("vip3Completed")) || [];
+
+function updateProgress(){
+let completed = completedTasks.length;
+document.getElementById("completed").innerText = completed;
+document.getElementById("progressFill").style.width = (completed/12)*100 + "%";
+}
+
+function completeTask(taskId){
+
+if(completedTasks.includes(taskId)){
+alert("Already completed!");
+return;
+}
+
+completedTasks.push(taskId);
+
+localStorage.setItem("vip3Completed", JSON.stringify(completedTasks));
+
+const buttons = document.querySelectorAll(".task button");
+
+buttons[taskId-1].innerText = "✔ Done";
+buttons[taskId-1].disabled = true;
+buttons[taskId-1].style.background = "#16a34a";
+
+updateProgress();
+
+if(completedTasks.length === 12){
+alert("🎉 VIP 3 COMPLETED!\nReward: 500 ETB");
+}
+
+}
+
+window.onload = function(){
+
+updateProgress();
+
+completedTasks.forEach(id=>{
+const btn = document.querySelectorAll(".task button")[id-1];
+btn.innerText = "✔ Done";
+btn.disabled = true;
+btn.style.background = "#16a34a";
+});
+
+};
+
+</script>
+
+</body>
+</html>

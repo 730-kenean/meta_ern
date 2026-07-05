@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NovaEarn Profile</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Inter',sans-serif;
+}
+
+body{
+background:#07111f;
+color:white;
+padding-bottom:100px;
+}
+
+.container{
+max-width:500px;
+margin:auto;
+padding:20px;
+}
+
+.card{
+background:rgba(255,255,255,.08);
+padding:25px;
+border-radius:25px;
+margin-bottom:20px;
+}
+
+.title{
+font-size:24px;
+font-weight:700;
+margin-bottom:15px;
+}
+
+.info{
+margin-bottom:10px;
+color:#cbd5e1;
+}
+
+input{
+width:100%;
+padding:14px;
+margin-top:10px;
+border:none;
+border-radius:12px;
+outline:none;
+}
+
+button{
+width:100%;
+padding:15px;
+margin-top:15px;
+border:none;
+border-radius:12px;
+font-weight:700;
+cursor:pointer;
+color:white;
+}
+
+.save-btn{
+background:linear-gradient(135deg,#4f46e5,#06b6d4);
+}
+
+.logout-btn{
+background:linear-gradient(135deg,#ef4444,#dc2626);
+}
+
+.bottom-nav{
+position:fixed;
+bottom:0;
+left:0;
+width:100%;
+background:#07111f;
+padding:15px;
+display:flex;
+justify-content:space-around;
+}
+
+.nav{
+text-align:center;
+cursor:pointer;
+}
+
+.active{
+color:#06b6d4;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<div class="card">
+
+<div class="title">Profile</div>
+
+<div class="info">
+Username:
+<span id="username">Loading...</span>
+</div>
+
+<div class="info">
+Email:
+<span id="email">Loading...</span>
+</div>
+
+<div class="info">
+Balance:
+$<span id="balance">0.00</span>
+</div>
+
+<div class="info">
+VIP Level:
+<span id="vip">0</span>
+</div>
+
+<div class="info">
+Referral Code:
+<span id="referral">---</span>
+</div>
+
+</div>
+
+<div class="card">
+
+<h3>Bank Information</h3>
+
+<input
+type="text"
+id="bankName"
+placeholder="Bank Name">
+
+<input
+type="text"
+id="bankAccount"
+placeholder="Bank Account">
+
+<button
+class="save-btn"
+onclick="saveBankInfo()">
+Save Bank Information
+</button>
+
+</div>
+
+<button
+class="logout-btn"
+onclick="logout()">
+Logout
+</button>
+
+</div>
+
+<div class="bottom-nav">
+
+<div class="nav"
+onclick="location.href='dashboard.html'">
+🏠<br>Home
+</div>
+
+<div class="nav"
+onclick="location.href='tasks.html'">
+📦<br>Tasks
+</div>
+
+<div class="nav"
+onclick="location.href='orders.html'">
+📊<br>Orders
+</div>
+
+<div class="nav"
+onclick="location.href='wallet.html'">
+👛<br>Wallet
+</div>
+
+<div class="nav active">
+👤<br>Profile
+</div>
+
+</div>
+
+<script>
+
+const token = localStorage.getItem("token");
+
+if(!token){
+window.location.href="index.html";
+}
+
+async function loadProfile(){
+
+try{
+
+const response =
+await fetch(
+"http://localhost:5000/api/users/profile",
+{
+headers:{
+Authorization:`Bearer ${token}`
+}
+}
+);
+
+const data = await response.json();
+
+if(!data.success){
+
+localStorage.clear();
+window.location.href="index.html";
+return;
+
+}
+
+const user = data.user;
+
+document.getElementById("username").innerText =
+user.username;
+
+document.getElementById("email").innerText =
+user.email;
+
+document.getElementById("balance").innerText =
+Number(user.balance).toFixed(2);
+
+document.getElementById("vip").innerText =
+user.vip_level;
+
+document.getElementById("referral").innerText =
+user.referral_code;
+
+document.getElementById("bankName").value =
+user.bank_name || "";
+
+document.getElementById("bankAccount").value =
+user.bank_account || "";
+
+}catch(error){
+
+alert("Failed to load profile");
+
+}
+
+}
+async function loadProfile() {
+
+    const token =
+        localStorage.getItem("token");
+
+    try {
+
+        const response =
+            await fetch(
+                "http://localhost:5000/api/users/profile",
+                {
+                    headers: {
+                        Authorization: `Bearer ${token}`
+                    }
+                }
+            );
+
+        const data =
+            await response.json();
+
+        if (!data.success) {
+            return;
+        }
+
+        document.getElementById(
+            "fullname"
+        ).value =
+            data.user.fullname;
+
+        document.getElementById(
+            "username"
+        ).value =
+            data.user.username;
+
+        document.getElementById(
+            "email"
+        ).value =
+            data.user.email;
+
+        document.getElementById(
+            "balance"
+        ).innerText =
+            data.user.balance + " ETB";
+
+    } catch (error) {
+
+        console.log(error);
+
+    }
+
+}
+
+loadProfile();
+
+async function saveBankInfo(){
+
+const bank_name =
+document.getElementById("bankName").value;
+
+const bank_account =
+document.getElementById("bankAccount").value;
+
+const token = localStorage.getItem("token");
+
+try{
+
+const response =
+await fetch(
+"http://localhost:5000/api/users/bank",
+{
+method:"PUT",
+headers:{
+"Content-Type":"application/json",
+Authorization:`Bearer ${token}`
+},
+body:JSON.stringify({
+bank_name,
+bank_account
+})
+}
+);
+
+const data =
+await response.json();
+
+alert(data.message);
+
+}catch(error){
+
+alert("Server error");
+
+}
+
+}
+
+function logout(){
+
+localStorage.removeItem("token");
+localStorage.removeItem("user");
+
+window.location.href="index.html";
+
+}
+
+loadProfile();
+
+</script>
+
+</body>
+</html>

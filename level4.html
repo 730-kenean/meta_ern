@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VIP 4 | Advanced Level</title>
+
+<script src="core.js"></script>
+
+<style>
+
+body{
+margin:0;
+font-family:Arial;
+background:#070a1a;
+color:white;
+padding:20px;
+}
+
+.header{
+text-align:center;
+margin-bottom:20px;
+}
+
+.vipBadge{
+display:inline-block;
+padding:10px 20px;
+border-radius:30px;
+background:linear-gradient(90deg,#f59e0b,#ef4444);
+font-weight:bold;
+}
+
+.card{
+background:#111827;
+padding:15px;
+margin:10px 0;
+border-radius:12px;
+border:1px solid #1f2937;
+}
+
+button{
+width:100%;
+padding:10px;
+border:none;
+border-radius:10px;
+cursor:pointer;
+background:linear-gradient(90deg,#6366f1,#06b6d4);
+color:white;
+font-weight:bold;
+}
+
+button:disabled{
+background:#16a34a;
+}
+
+.progress{
+height:12px;
+background:#1f2937;
+border-radius:20px;
+overflow:hidden;
+margin:10px 0;
+}
+
+.fill{
+height:100%;
+width:0%;
+background:linear-gradient(90deg,#f59e0b,#ef4444);
+transition:0.5s;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="header">
+<h1>VIP 4 ADVANCED</h1>
+<div class="vipBadge">ELITE PRO LEVEL</div>
+
+<div class="progress">
+<div id="fill" class="fill"></div>
+</div>
+
+<p>Progress: <span id="progressText">0%</span></p>
+</div>
+
+<div id="tasks"></div>
+
+<script>
+
+const vipLevel = 4;
+const totalTasks = 8;
+
+// VIP 4 unlock condition
+const vip3Data = loadProgress(3, 10);
+if(vip3Data.completed.length < 10){
+alert("VIP 4 locked. Complete VIP 3 first.");
+// optional redirect
+// window.location.href="vip3.html";
+}
+
+const taskList = [
+"High Value Ad Session",
+"Premium Survey Block",
+"Social Engagement Boost",
+"Website 2-minute Stay",
+"Referral 3 Users",
+"Daily Bonus Claim",
+"Market Analysis Task",
+"Final Verification Check"
+];
+
+let data = loadProgress(vipLevel, totalTasks);
+
+function render(){
+
+    let box = document.getElementById("tasks");
+    box.innerHTML = "";
+
+    taskList.forEach((task, index)=>{
+
+        let id = index + 1;
+        let done = data.completed.includes(id);
+
+        let div = document.createElement("div");
+        div.className = "card";
+
+        div.innerHTML = `
+            <h3>${task}</h3>
+            <button ${done ? "disabled" : ""} onclick="handle(${id})">
+                ${done ? "✔ Completed" : "Start"}
+            </button>
+        `;
+
+        box.appendChild(div);
+    });
+
+    updateUI();
+}
+
+function handle(id){
+
+    data = completeTask(vipLevel, id, totalTasks);
+
+    render();
+
+    if(isAllCompleted(data, totalTasks)){
+        let reward = 1000; // VIP 4 reward boost
+        alert("🎉 VIP 4 COMPLETED!\nReward: " + reward + " ETB");
+    }
+}
+
+function updateUI(){
+
+    let percent = getProgressPercent(data, totalTasks);
+
+    document.getElementById("progressText").innerText =
+    percent.toFixed(0) + "%";
+
+    document.getElementById("fill").style.width = percent + "%";
+}
+
+render();
+
+</script>
+
+</body>
+</html>
