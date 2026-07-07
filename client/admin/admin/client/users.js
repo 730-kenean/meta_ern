@@ -1,5 +1,5 @@
 // =====================================
-// NOVAEARN ADMIN USERS
+// METAERN ADMIN USERS
 // =====================================
 
 const API = "http://localhost:5000/api/users";

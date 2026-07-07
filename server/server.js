@@ -3,7 +3,7 @@ const express = require("express");
 const cors = require("cors");
 const path = require("path");
 
-const db = require("./config/db");
+const db = require("./config/db.js");
 const auth = require("./middleware/auth");
 const app = express();
 const router = express.Router();

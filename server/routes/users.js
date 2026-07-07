@@ -4,7 +4,7 @@
 const express = require("express");
 const router = express.Router();
 
-const db = require("../config/db");
+const db = require("../config/db.js");
 const auth = require("../middleware/auth");
 async function adminOnly(req, res, next) {
 

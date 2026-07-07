@@ -8,7 +8,7 @@ const jwt = require("jsonwebtoken");
 
 const router = express.Router();
 
-const db = require("../config/db");
+const db = require("../config/db.js");
 
 
 // ======================================================
