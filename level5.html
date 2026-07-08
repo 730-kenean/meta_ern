@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VIP 5 | Final Level</title>
+
+<script src="core.js"></script>
+
+<style>
+
+body{
+margin:0;
+font-family:Arial;
+background:#050014;
+color:white;
+padding:20px;
+}
+
+.header{
+text-align:center;
+margin-bottom:20px;
+}
+
+.vipBadge{
+display:inline-block;
+padding:10px 20px;
+border-radius:30px;
+background:linear-gradient(90deg,#a855f7,#22d3ee);
+font-weight:bold;
+box-shadow:0 0 20px rgba(168,85,247,.4);
+}
+
+.card{
+background:#111827;
+padding:15px;
+margin:10px 0;
+border-radius:12px;
+border:1px solid #1f2937;
+}
+
+button{
+width:100%;
+padding:12px;
+border:none;
+border-radius:10px;
+cursor:pointer;
+background:linear-gradient(90deg,#a855f7,#06b6d4);
+color:white;
+font-weight:bold;
+}
+
+button:disabled{
+background:#16a34a;
+}
+
+.progress{
+height:12px;
+background:#1f2937;
+border-radius:20px;
+overflow:hidden;
+margin:10px 0;
+}
+
+.fill{
+height:100%;
+width:0%;
+background:linear-gradient(90deg,#a855f7,#22d3ee);
+transition:0.5s;
+}
+
+.certificate{
+display:none;
+text-align:center;
+padding:20px;
+background:#0b0f2a;
+border:2px solid #22d3ee;
+border-radius:15px;
+margin-top:20px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="header">
+<h1>VIP 5 FINAL LEVEL</h1>
+
+<div class="vipBadge">LEGEND STATUS</div>
+
+<div class="progress">
+<div id="fill" class="fill"></div>
+</div>
+
+<p>Progress: <span id="progressText">0%</span></p>
+
+<p>🔥 Streak: <span id="streak">0</span> days</p>
+
+</div>
+
+<div id="tasks"></div>
+
+<div id="certificate" class="certificate">
+
+<h2>🏆 CERTIFICATE UNLOCKED</h2>
+<p>You have completed VIP 5 FINAL LEVEL</p>
+<p><b>LEGEND USER STATUS GRANTED</b></p>
+<p>Reward: 2500 ETB + Jackpot Bonus</p>
+
+</div>
+
+<script>
+
+const vipLevel = 5;
+const totalTasks = 7;
+
+// VIP 5 unlock condition
+const vip4Data = loadProgress(4, 8);
+if(vip4Data.completed.length < 8){
+alert("VIP 5 locked. Complete VIP 4 first.");
+}
+
+let data = loadProgress(vipLevel, totalTasks);
+
+// streak system
+let streak = parseInt(localStorage.getItem("vip5Streak")) || 0;
+
+const taskList = [
+"Ultra Premium Ad Session",
+"High Value Survey Block",
+"Influencer Engagement Task",
+"2 Minute Website Stay",
+"Referral Boost (5 users)",
+"Daily Elite Check-in",
+"Final System Verification"
+];
+
+// hidden bonus task
+const bonusTaskId = 99;
+
+function render(){
+
+let box = document.getElementById("tasks");
+box.innerHTML = "";
+
+// normal tasks
+taskList.forEach((task, index)=>{
+
+let id = index + 1;
+let done = data.completed.includes(id);
+
+let div = document.createElement("div");
+div.className = "card";
+
+div.innerHTML = `
+<h3>${task}</h3>
+<button ${done ? "disabled" : ""} onclick="handle(${id})">
+${done ? "✔ Completed" : "Start"}
+</button>
+`;
+
+box.appendChild(div);
+});
+
+// hidden bonus task (appears after 50%)
+if(data.completed.length >= 3){
+
+let bonusDone = data.completed.includes(bonusTaskId);
+
+let bonus = document.createElement("div");
+bonus.className = "card";
+
+bonus.innerHTML = `
+<h3>🎁 Hidden Bonus Task</h3>
+<p>Complete for jackpot chance</p>
+<button ${bonusDone ? "disabled" : ""} onclick="handle(${bonusTaskId})">
+${bonusDone ? "✔ Claimed" : "Unlock Bonus"}
+</button>
+`;
+
+box.appendChild(bonus);
+}
+
+updateUI();
+}
+
+function handle(id){
+
+data = completeTask(vipLevel, id, totalTasks);
+
+render();
+
+if(isAllCompleted(data, totalTasks)){
+
+// jackpot system
+let jackpot = Math.floor(Math.random()*2000);
+
+streak += 1;
+localStorage.setItem("vip5Streak", streak);
+
+document.getElementById("certificate").style.display = "block";
+
+alert(
+"🎉 VIP 5 COMPLETED!\n" +
+"Base Reward: 2500 ETB\n" +
+"Jackpot Bonus: " + jackpot + " ETB\n" +
+"Total Streak: " + streak
+);
+}
+
+}
+
+function updateUI(){
+
+let percent = getProgressPercent(data, totalTasks);
+
+document.getElementById("progressText").innerText =
+percent.toFixed(0) + "%";
+
+document.getElementById("fill").style.width = percent + "%";
+
+document.getElementById("streak").innerText = streak;
+
+}
+
+render();
+
+</script>
+
+</body>
+</html>

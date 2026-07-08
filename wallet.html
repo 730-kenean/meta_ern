@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NovaEarn Wallet</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Inter',sans-serif;
+}
+
+body{
+background:#07111f;
+color:white;
+padding-bottom:100px;
+}
+
+.container{
+max-width:500px;
+margin:auto;
+padding:20px;
+}
+
+.card{
+background:linear-gradient(135deg,#4f46e5,#06b6d4);
+padding:25px;
+border-radius:25px;
+margin-bottom:20px;
+}
+
+.balance{
+font-size:40px;
+font-weight:800;
+margin-top:10px;
+}
+
+.box{
+background:rgba(255,255,255,.06);
+padding:20px;
+border-radius:20px;
+margin-bottom:15px;
+}
+
+input{
+width:100%;
+padding:14px;
+margin-top:10px;
+border:none;
+border-radius:12px;
+outline:none;
+}
+
+button{
+width:100%;
+padding:15px;
+margin-top:15px;
+border:none;
+border-radius:12px;
+font-weight:700;
+cursor:pointer;
+background:linear-gradient(135deg,#4f46e5,#06b6d4);
+color:white;
+}
+
+#withdrawMessage{
+margin-top:15px;
+text-align:center;
+font-weight:bold;
+}
+
+.bottom-nav{
+position:fixed;
+bottom:0;
+left:0;
+width:100%;
+background:#07111f;
+padding:15px;
+display:flex;
+justify-content:space-around;
+}
+
+.nav{
+text-align:center;
+cursor:pointer;
+}
+
+.active{
+color:#06b6d4;
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<div class="card">
+<div>Wallet Balance</div>
+<div class="balance" id="balance">$0.00</div>
+</div>
+
+<div class="box">
+
+<h3>"if you want withdraw your money write the right amount
+    and wait for admin aproval!""
+</h3>
+
+
+
+</div>
+
+<div class="box">
+
+<h3>Withdraw</h3>
+
+<input
+type="number"
+id="withdrawAmount"
+placeholder="Amount">
+
+<input
+type="text"
+id="bankName"
+placeholder="Bank Name">
+
+<input
+type="text"
+id="bankAccount"
+placeholder="Bank Account">
+
+<button onclick="withdrawMoney()">
+    Submit Withdrawal
+</button>
+
+<p id="withdrawMessage"></p>
+
+</div>
+
+</div>
+
+<div class="bottom-nav">
+
+<div class="nav"
+onclick="location.href='dashboard.html'">
+🏠<br>Home
+</div>
+
+<div class="nav"
+onclick="location.href='tasks.html'">
+📦<br>Tasks
+</div>
+
+<div class="nav"
+onclick="location.href='orders.html'">
+📊<br>Orders
+</div>
+
+<div class="nav active">
+👛<br>Wallet
+</div>
+
+<div class="nav"
+onclick="location.href='profile.html'">
+👤<br>Profile
+</div>
+
+</div>
+
+<script>
+
+const token =
+localStorage.getItem("token");
+
+if(!token){
+
+window.location.href =
+"index.html";
+
+}
+
+async function loadWallet(){
+
+try{
+
+const response =
+await fetch(
+"http://localhost:5000/api/users/profile",
+{
+headers:{
+Authorization: `Bearer ${token}`
+}
+}
+);
+
+const data =
+await response.json();
+
+if(data.success){
+
+document.getElementById("balance").innerHTML =
+"$" + Number(data.user.balance).toFixed(2);
+
+}
+
+}catch(error){
+
+alert("Failed to load wallet");
+
+}
+
+}
+
+async function depositMoney(){
+
+const amount =
+document.getElementById("depositAmount").value;
+
+const response =
+await fetch(
+"http://localhost:5000/api/deposits",
+{
+method:"POST",
+headers:{
+"Content-Type":"application/json",
+Authorization: `Bearer ${token}`
+},
+body:JSON.stringify({
+amount
+})
+}
+);
+
+const data =
+await response.json();
+
+alert(data.message);
+
+}
+
+async function withdrawMoney(){
+    const amount = document.getElementById("withdrawAmount").value;
+    const bank_name = document.getElementById("bankName").value;
+    const bank_account = document.getElementById("bankAccount").value;
+
+    const response = await fetch("http://localhost:5000/api/withdrawals", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify({
+            amount,
+            bank_name,
+            bank_account
+        })
+    });
+
+    const data = await response.json();
+    const msg = document.getElementById("withdrawMessage");
+
+    if (msg) {
+        if (data.success) {
+            msg.innerHTML = "🟡 Waiting for admin approval";
+            msg.style.color = "#FFD700";
+        } else {
+            msg.innerHTML = data.message;
+            msg.style.color = "red";
+        }
+    }
+
+    alert(data.message);
+    loadWallet();
+}
+async function checkWithdrawalStatus() {
+
+    try {
+
+        const response = await fetch(
+            "http://localhost:5000/api/withdrawals/history",
+            {
+                headers: {
+                    Authorization: `Bearer ${token}`
+                }
+            }
+        );
+
+        const data = await response.json();
+
+        if (!data.success || !data.withdrawal) return;
+
+        const msg =
+            document.getElementById("withdrawMessage");
+
+        if (data.withdrawal.status === "pending") {
+
+            msg.innerHTML =
+                "🟡 Waiting for Admin Approval";
+
+            msg.style.color = "#FFD700";
+
+        }
+
+        if (data.withdrawal.status === "approved") {
+
+            msg.innerHTML =
+                "🟢 Your withdrawal request is being reviewed ";
+
+            msg.style.color = "#22c55e";
+
+        }
+
+        if (data.withdrawal.status === "rejected") {
+
+            msg.innerHTML =
+                "🔴 Withdrawal was rejected";
+
+            msg.style.color = "#ef4444";
+
+        }
+
+    } catch (error) {
+
+        console.log(error);
+
+    }
+
+}
+
+loadWallet();
+checkWithdrawalStatus();
+
+</script>
+
+</body>
+</html>

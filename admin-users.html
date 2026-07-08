@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Meta_Earn Users</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial,sans-serif;
+}
+
+body{
+    background: radial-gradient(circle at top,#0b1220,#050913);
+    color:white;
+    min-height:100vh;
+    padding:20px;
+}
+
+.header{
+    text-align:center;
+    margin-bottom:20px;
+}
+
+.header h1{
+    color:#38bdf8;
+}
+
+.search-box{
+    text-align:center;
+    margin-bottom:20px;
+}
+
+.search-box input{
+    width:320px;
+    max-width:90%;
+    padding:12px;
+    border:none;
+    border-radius:10px;
+    outline:none;
+}
+
+.container{
+    background:rgba(255,255,255,0.06);
+    -webkit-backdrop-filter:blur(15px);
+    backdrop-filter:blur(15px);
+    border-radius:20px;
+    padding:20px;
+    box-shadow:0 0 25px #2563eb;
+    overflow-x:auto;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+th,td{
+    padding:12px;
+    text-align:center;
+    border-bottom:1px solid rgba(255,255,255,0.1);
+}
+
+th{
+    color:#38bdf8;
+}
+
+.role-admin{
+    color:#22c55e;
+    font-weight:bold;
+}
+
+.role-user{
+    color:#facc15;
+}
+
+</style>
+
+</head>
+
+<body>
+
+
+<div class="header">
+
+<h1>User Management</h1>
+
+<p>View and manage Meta_Earn users</p>
+
+</div>
+
+
+<div class="search-box">
+
+<input 
+type="text"
+id="search"
+placeholder="Search username or email"
+onkeyup="searchUsers()">
+
+</div>
+
+
+<div class="container">
+
+<table>
+
+<thead>
+
+<tr>
+<th>ID</th>
+<th>Username</th>
+<th>Email</th>
+<th>Balance</th>
+<th>VIP</th>
+<th>Referral Code</th>
+<th>Role</th>
+<th>Created</th>
+</tr>
+
+</thead>
+
+
+<tbody id="userTable">
+
+<tr>
+<td colspan="8">
+Loading users...
+</td>
+</tr>
+
+</tbody>
+
+
+</table>
+
+
+</div>
+
+
+<script>
+
+
+const token =
+localStorage.getItem("adminToken");
+
+
+let users = [];
+
+
+// Load all users
+
+async function loadUsers(){
+
+try{
+
+
+const response = await fetch(
+"http://localhost:5000/api/users/admin/all",
+{
+headers:{
+Authorization:`Bearer ${token}`
+}
+}
+);
+
+
+const data = await response.json();
+
+
+users = data.users;
+
+
+displayUsers(users);
+
+
+}
+catch(error){
+
+
+document.getElementById("userTable").innerHTML =
+"<tr><td colspan='8'>Failed to load users</td></tr>";
+
+
+}
+
+
+}
+
+
+
+// Display users
+
+function displayUsers(list){
+
+
+const table =
+document.getElementById("userTable");
+
+
+table.innerHTML = "";
+
+
+list.forEach(user=>{
+
+
+table.innerHTML += `
+
+<tr>
+
+<td>${user.id}</td>
+
+<td>${user.username}</td>
+
+<td>${user.email}</td>
+
+<td>${user.balance} Birr</td>
+
+<td>${user.vip_level}</td>
+
+<td>${user.referral_code}</td>
+
+<td class="role-${user.role}">
+${user.role}
+</td>
+
+<td>
+${new Date(user.created_at)
+.toLocaleDateString()}
+</td>
+
+
+</tr>
+
+`;
+
+
+});
+
+
+}
+
+
+// Search users
+
+function searchUsers(){
+
+
+const text =
+document.getElementById("search")
+.value.toLowerCase();
+
+
+const filtered =
+users.filter(user =>
+
+
+user.username.toLowerCase().includes(text)
+||
+
+user.email.toLowerCase().includes(text)
+
+
+);
+
+
+displayUsers(filtered);
+
+
+}
+
+
+// Start page
+
+loadUsers();
+
+
+</script>
+
+
+</body>
+
+</html>
